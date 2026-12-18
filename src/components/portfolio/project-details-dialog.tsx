@@ -45,6 +45,7 @@ const finmatrixScreenshots = [
 export function ProjectDetailsDialog({ project, onClose }: { project: Project; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const lightboxRef = useRef<HTMLDialogElement>(null);
+  const [closing, setClosing] = useState(false);
   const [activeImage, setActiveImage] = useState<number | null>(null);
   const [loadedImages, setLoadedImages] = useState<number[]>([]);
   const isCloseXPay = project.id === "closexpay-gateway";
@@ -65,6 +66,18 @@ export function ProjectDetailsDialog({ project, onClose }: { project: Project; o
     if (activeImage === null && dialog?.open) dialog.close();
   }, [activeImage]);
 
+  useEffect(() => {
+    if (!closing) return;
+    const dialog = dialogRef.current;
+    // Keep the focus trap and backdrop alive through the exit transition.
+    const animations = dialog?.querySelector(".project-details")?.getAnimations() ?? [];
+    let cancelled = false;
+    Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+      if (!cancelled) dialog?.close();
+    });
+    return () => { cancelled = true; };
+  }, [closing]);
+
   function showImage(index: number) {
     setActiveImage((index + projectScreenshots.length) % projectScreenshots.length);
   }
@@ -73,8 +86,16 @@ export function ProjectDetailsDialog({ project, onClose }: { project: Project; o
     <dialog
       aria-labelledby="project-modal-title"
       className="project-details-dialog"
-      onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}
-      onClose={onClose}
+      data-closing={closing}
+      onCancel={event => {
+        if (event.target !== event.currentTarget) return;
+        event.preventDefault();
+        setClosing(true);
+      }}
+      onClick={event => { if (event.target === event.currentTarget) setClosing(true); }}
+      onClose={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
       ref={dialogRef}
     >
       <div className="project-details">
@@ -89,7 +110,7 @@ export function ProjectDetailsDialog({ project, onClose }: { project: Project; o
             {isRupeeFlow ? <p className="project-details__summary">Marketing site for RupeeFlow, a fintech platform for payments, payouts and business credit.</p> : null}
             {isRupeeFlow ? <p className="project-details__meta">Freelance · February 2026 · About one month</p> : null}
           </div>
-          <button aria-label="Close project details" className="project-details__close" onClick={() => dialogRef.current?.close()} type="button"><X /></button>
+          <button aria-label="Close project details" className="project-details__close" onClick={() => setClosing(true)} type="button"><X /></button>
         </header>
 
         {isCloseXPay || isInvoicing ? (
@@ -139,11 +160,17 @@ export function ProjectDetailsDialog({ project, onClose }: { project: Project; o
         )}
       </div>
 
-      <dialog aria-label="Screenshot preview" className="project-lightbox" onClick={(event) => { if (event.target === event.currentTarget) setActiveImage(null); }} onClose={() => setActiveImage(null)} ref={lightboxRef}>
+      <dialog aria-label="Screenshot preview" className="project-lightbox" onClick={(event) => { if (event.target === event.currentTarget) setActiveImage(null); }} onClose={() => setActiveImage(null)}
+        onKeyDown={event => {
+          if (activeImage === null) return;
+          if (event.key === "ArrowLeft") showImage(activeImage - 1);
+          if (event.key === "ArrowRight") showImage(activeImage + 1);
+        }}
+        ref={lightboxRef}>
         {activeImage !== null ? (
           <div className="project-lightbox__content">
             <button aria-label="Previous screenshot" className="project-lightbox__arrow project-lightbox__arrow--prev" onClick={() => showImage(activeImage - 1)} type="button"><ArrowLeft /></button>
-            {loadedImages.includes(activeImage) ? <img alt={projectScreenshots[activeImage].caption} src={projectScreenshots[activeImage].src} /> : <div className="project-lightbox__placeholder">Screenshot placeholder · {projectScreenshots[activeImage].caption}</div>}
+            {loadedImages.includes(activeImage) ? <img alt={projectScreenshots[activeImage].caption} src={projectScreenshots[activeImage].src} /> : <div className="project-lightbox__placeholder">Loading {projectScreenshots[activeImage].caption}</div>}
             <button aria-label="Next screenshot" className="project-lightbox__arrow project-lightbox__arrow--next" onClick={() => showImage(activeImage + 1)} type="button"><ArrowRight /></button>
             <button aria-label="Close screenshot preview" className="project-lightbox__close" onClick={() => setActiveImage(null)} type="button"><X /></button>
           </div>
@@ -162,7 +189,7 @@ function ScreenshotPlaceholder({ image, index, loaded, onLoad, onOpen, showDemoB
     <figure className="project-screenshot">
       <button aria-label={`Open screenshot: ${image.caption}`} className="project-screenshot__image" onClick={onOpen} type="button">
         {showDemoBadge ? <span className="project-screenshot__badge">Demo data</span> : null}
-        {loaded ? null : <span className="project-screenshot__placeholder">Screenshot {index + 1} placeholder</span>}
+        {loaded ? null : <span className="project-screenshot__placeholder">Loading screenshot {index + 1}…</span>}
         {/* Keep a missing future upload as a styled placeholder until its image is added. */}
         <img alt="" aria-hidden="true" onError={(event) => event.currentTarget.remove()} onLoad={onLoad} src={image.src} />
       </button>

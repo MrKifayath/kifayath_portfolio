@@ -92,7 +92,7 @@ export function ContactForm() {
         <div className="contact-success" role="status" aria-live="polite">
           <p className="section-eyebrow">{copy.successHeading}</p>
           <h3>{copy.successMessage}</h3>
-          <button className="text-action" onClick={resetForm} type="button">
+          <button className="solid-action" onClick={resetForm} type="button">
             {copy.sendAnother}
             <ArrowUpRight aria-hidden="true" />
           </button>
@@ -154,7 +154,7 @@ export function ContactForm() {
                 name="message"
                 placeholder={copy.messagePlaceholder}
                 required
-                rows={4}
+                rows={3}
               />
               {errors.message ? (
                 <span className="form-field__error" id="contact-message-error">
@@ -169,7 +169,7 @@ export function ContactForm() {
               </p>
             ) : null}
 
-            <button className="action-link action-link--primary form-submit" disabled={isSubmitting} type="submit">
+            <button className="solid-action form-submit" disabled={isSubmitting} type="submit">
               <span>{isSubmitting ? copy.sendingLabel : copy.submitLabel}</span>
               <ArrowUpRight aria-hidden="true" />
             </button>

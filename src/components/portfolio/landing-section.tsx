@@ -1,134 +1,43 @@
 "use client";
 
-import Image from "next/image";
-import { ArrowUpRight, Download, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
 import { portfolioData } from "@/src/data/portfolio";
-import { PanelReveal } from "@/src/components/portfolio/panel-reveal";
+import { Sculpture } from "./sculpture";
 
-type LandingSectionProps = {
-  active: boolean;
-  horizontalNavigation: boolean;
-  onNavigate: (index: number) => void;
-};
+type LandingProps = { motion: boolean | null; toggle: () => void; onNavigate: (index: number) => void };
 
-export function LandingSection({ active, onNavigate }: LandingSectionProps) {
-  const landing = portfolioData.landing;
+export function LandingSection({ motion, toggle, onNavigate }: LandingProps) {
+  const { identity, contact } = portfolioData;
+  const [first, last] = identity.name.split(" ");
 
   return (
-    <div className="landing-stage" data-panel-scroll>
-      {/* 1. Moody Neon Green Coding Wallpaper Background */}
-      <div className="landing-wallpaper-wrap" aria-hidden="true">
-        <Image
-          src="/assets/aistudio/Moody_Neon_Green_Coding_Wallpaper_2a4f3c41.png"
-          alt="Moody neon green coding background"
-          fill
-          priority
-          className="object-cover object-center pointer-events-none select-none"
-          referrerPolicy="no-referrer"
-        />
-        {/* Soft atmospheric overlay */}
-        <div className="landing-wallpaper-overlay" />
-      </div>
-
-      {/* 2. Center Hero Content with Uneven Black Faded Shield */}
-      <PanelReveal active={active} className="hero-center-content">
-        <div className="hero-text-wrap">
-          {/* Organic uneven dark faded shield behind the text */}
-          <div className="hero-text-backdrop" aria-hidden="true" />
-
-          {/* Headline breaking cleanly into two even lines:
-              Line 1: "I build full-stack products"
-              Line 2: "that work end to end." */}
-          <h1 className="hero-main-title panel-reveal__item reveal-step-1">
-            <span className="hero-headline-line hero-headline-line--1">
-              {landing.headlineLine1}
-            </span>
-            <span className="hero-headline-line hero-headline-line--2">
-              {landing.headlineLine2}{" "}
-              <em className="hero-accent-text">{landing.headlineAccent}</em>
-            </span>
+    <div className="panel-scroll" data-panel-scroll>
+      <div className="hero">
+        <div className="hero-copy">
+          <p className="kicker"><i />Full-stack engineer</p>
+          <h1 id="landing-title" tabIndex={-1} data-section-heading>
+            <span><b>{first}</b></span>{" "}
+            <span><b>{last}<em>.</em></b></span>
           </h1>
-
-          {/* Subheading: clean, no link underline on Next.js */}
-          <p className="hero-description panel-reveal__item reveal-step-2">
-            {landing.intro}
+          <p className="hero-summary">
+            I’ve spent 2+ years building payment systems with Next.js and NestJS. At CloseXPay, I built an invoicing platform used by 30+ merchants.
           </p>
-
-          <div className="hero-availability panel-reveal__item reveal-step-3">
-            <span className="hero-availability__tag">
-              <span className="hero-availability__dot" aria-hidden="true" />
-              Available now for Freelance
-            </span>
-            {/* <p className="hero-availability__copy">
-              Landing pages, admin dashboards, payment integrations, and bug-fix sprints.
-            </p> */}
-          </div>
-
-          {/* CTA Buttons: View Projects, My Experience, and consistent Download Resume button */}
-          <div className="hero-cta-group panel-reveal__item reveal-step-4">
-            <button
-              className="hero-btn-primary"
-              onClick={() => onNavigate(2)}
-              type="button"
-            >
-              <span>{landing.primaryAction}</span>
-              <ArrowUpRight className="w-4 h-4 ml-1.5 stroke-[2.5]" aria-hidden="true" />
+          <div className="hero-actions">
+            <button className="solid-action" onClick={() => onNavigate(2)}>
+              View projects <ArrowRight />
             </button>
-
-            <button
-              className="hero-btn-secondary"
-              onClick={() => onNavigate(1)}
-              type="button"
-            >
-              <span>{landing.secondaryAction}</span>
-            </button>
-
-            <a
-              className="hero-btn-secondary hero-btn-resume"
-              download="Kifayatullah_Mohammad_Resume.pdf"
-              href="/resume.pdf"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Download className="w-4 h-4 mr-1.5 stroke-[2.2] text-accent" aria-hidden="true" />
-              <span>{landing.resumeAction}</span>
+            <a className="resume-link" aria-label={contact.resumeLabel} download="Kifayatullah-Mohammad-Resume.pdf" href={contact.resumeHref}>
+              <Download /> <span><span className="download-verb">Download </span>resume</span>
+            </a>
+            <a className="github-link" href={contact.github.href} target="_blank" rel="noreferrer" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.36-3.91-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.27 3.39.97.1-.75.41-1.27.74-1.56-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.19 1.19a11.12 11.12 0 0 1 5.8 0c2.21-1.5 3.19-1.19 3.19-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.84 1.2 3.11 0 4.45-2.72 5.44-5.3 5.73.42.36.79 1.06.79 2.15v3.21c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z" />
+              </svg>
+              <span>GitHub</span><ArrowUpRight />
             </a>
           </div>
         </div>
-      </PanelReveal>
-
-      {/* Minimalist Bottom Scroll Cue */}
-      <div className="landing-bottom-cue">
-        <button
-          className="minimal-scroll-cue"
-          onClick={() => onNavigate(1)}
-          type="button"
-          aria-label="Scroll to next section: Experience"
-        >
-          <span className="minimal-scroll-cue__label">SCROLL</span>
-          <span className="minimal-scroll-cue__arrow" aria-hidden="true">→</span>
-        </button>
-      </div>
-
-      {/* 3. Bottom Status Ribbon: Left = Bengaluru, India | Center = Empty | Right = OPEN TO WORK */}
-      <div className="landing-bottom-ticker" aria-label="Location & Availability">
-        <div className="ticker-cell ticker-cell--left">
-          <MapPin className="w-4 h-4 text-accent/90 shrink-0" aria-hidden="true" />
-          <span className="ticker-text font-mono font-medium tracking-wider">
-            {landing.ticker.location}
-          </span>
-        </div>
-
-        <div className="ticker-cell ticker-cell--center" aria-hidden="true">
-          {/* Empty center as requested */}
-        </div>
-
-        <div className="ticker-cell ticker-cell--right">
-          <span className="pulse-dot" aria-hidden="true" />
-          <span className="ticker-text font-mono text-foreground font-semibold tracking-wider">
-            {landing.ticker.status}
-          </span>
-        </div>
+        <Sculpture motion={motion} toggle={toggle} />
       </div>
     </div>
   );

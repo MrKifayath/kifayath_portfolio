@@ -3,91 +3,48 @@
 import { ArrowUpRight, Check, Copy, Download } from "lucide-react";
 import { useState } from "react";
 import { portfolioData } from "@/src/data/portfolio";
-import { ContactForm } from "@/src/components/portfolio/contact-form";
-import { PanelReveal } from "@/src/components/portfolio/panel-reveal";
+import { ContactForm } from "./contact-form";
 
-type ContactSectionProps = {
-  active: boolean;
-};
-
-export function ContactSection({ active }: ContactSectionProps) {
-  const contact = portfolioData.contact;
-  const [copyStatus, setCopyStatus] = useState("");
+export function ContactSection() {
+  const { contact } = portfolioData;
+  const [status, setStatus] = useState("");
 
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(contact.email);
-      setCopyStatus(contact.copiedEmail);
+      setStatus(contact.copiedEmail);
     } catch {
-      setCopyStatus(contact.copyFailed);
+      setStatus(contact.copyFailed);
     }
   }
 
   return (
-    <div className="panel-scroll contact-scroll" data-panel-scroll>
-      <PanelReveal active={active} className="contact-content">
-        <div className="section-heading-row contact-heading-row">
-          <div>
-            <p className="section-eyebrow contact-section-eyebrow panel-reveal__item reveal-step-1">{contact.eyebrow}</p>
-            <h2
-              className="contact-heading panel-reveal__item reveal-step-2"
-              data-section-heading
-              id="contact-title"
-              tabIndex={-1}
-            >
-              {contact.heading}
-            </h2>
-          </div>
-          <p className="contact-intro panel-reveal__item reveal-step-3">{contact.intro}</p>
-        </div>
-
-        <div className="contact-layout panel-reveal__item reveal-step-4">
-          <div className="contact-details">
-            <p className="contact-details__label">{contact.emailLabel}</p>
-            <a className="contact-email" href={`mailto:${contact.email}`}>
-              {contact.email}
-            </a>
-            <button className="copy-email" onClick={copyEmail} type="button">
-              {copyStatus === contact.copiedEmail ? (
-                <Check aria-hidden="true" />
-              ) : (
-                <Copy aria-hidden="true" />
-              )}
-              <span>{copyStatus === contact.copiedEmail ? contact.copiedEmail : contact.copyEmail}</span>
+    <div className="panel-scroll" data-panel-scroll>
+      <div className="contact-content">
+        <div className="contact-details">
+          <p className="kicker"><i/>Contact</p>
+          <h2 data-section-heading id="contact-title" tabIndex={-1}>Let’s build<br/>something<em>.</em></h2>
+          <p>{contact.intro}</p>
+          <div className="email-row">
+            <a href={"mailto:" + contact.email}>{contact.email}</a>
+            <button onClick={copyEmail} aria-label={contact.copyEmail} title={contact.copyEmail}>
+              {status === contact.copiedEmail ? <Check /> : <Copy />}
             </button>
-            {copyStatus ? (
-              <p className="copy-status" role="status" aria-live="polite">
-                {copyStatus}
-              </p>
-            ) : null}
-
-            <nav className="contact-links" aria-label={contact.socialProfilesLabel}>
-              {[contact.linkedIn, contact.github].map((link) => (
-                <a href={link.href} key={link.label} rel="noreferrer" target="_blank">
-                  {link.label}
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
-              ))}
-            </nav>
-
-            <a
-              className="resume-download"
-              download="Kifayatullah-Mohammad-Resume.pdf"
-              href={contact.resumeHref}
-            >
-              <Download aria-hidden="true" />
-              <span>{contact.resumeLabel}</span>
-            </a>
+            <span role="status">{status}</span>
           </div>
-
-          <ContactForm />
+          <nav aria-label={contact.socialProfilesLabel}>
+            {[contact.linkedIn, contact.github].map(link =>
+              <a className="outlink" href={link.href} key={link.label} rel="noreferrer" target="_blank">
+                {link.label}<ArrowUpRight />
+              </a>
+            )}
+            <a className="outlink" download="Kifayatullah-Mohammad-Resume.pdf" href={contact.resumeHref}>
+              {contact.resumeLabel}<Download />
+            </a>
+          </nav>
         </div>
-
-        <footer className="portfolio-footer">
-          <span>{contact.footer}</span>
-          <span>{portfolioData.identity.name}</span>
-        </footer>
-      </PanelReveal>
+        <ContactForm />
+      </div>
     </div>
   );
 }
