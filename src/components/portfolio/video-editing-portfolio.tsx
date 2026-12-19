@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useMotionPreference } from "./use-motion-preference";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
@@ -295,7 +296,8 @@ export function VideoEditingPortfolio() {
   const [workOrigin, setWorkOrigin] = useState<{ clip: string } | null>(null);
   const [videoVariant, setVideoVariant] = useState<"landscape" | "portrait" | null>(null);
   const [isWorkOpen, setIsWorkOpen] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const { motion: motionEnabled } = useMotionPreference();
+  const prefersReducedMotion = motionEnabled === false;
   const pageRef = useRef<HTMLElement>(null);
   const workTriggerRef = useRef<HTMLButtonElement>(null);
   const workDialogRef = useRef<HTMLDivElement>(null);
@@ -324,7 +326,8 @@ export function VideoEditingPortfolio() {
   }
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (motionEnabled === null) return;
+    if (!motionEnabled) {
       setShowIntro(false);
       setIntroDone(true);
       return;
@@ -337,15 +340,7 @@ export function VideoEditingPortfolio() {
       setIntroDone(true);
     }, INTRO_MS);
     return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = () => setPrefersReducedMotion(reducedMotionQuery.matches);
-    updatePreference();
-    reducedMotionQuery.addEventListener("change", updatePreference);
-    return () => reducedMotionQuery.removeEventListener("change", updatePreference);
-  }, []);
+  }, [motionEnabled]);
 
   useEffect(() => {
     const mobileQuery = window.matchMedia("(max-width: 700px)");
@@ -406,7 +401,7 @@ export function VideoEditingPortfolio() {
   }, [isWorkOpen]);
 
   return (
-    <main className="video-portfolio-page" data-ready={introDone} id="top" ref={pageRef}>
+    <main className="video-portfolio-page" data-motion={prefersReducedMotion ? "quiet" : "full"} data-ready={introDone} id="top" ref={pageRef}>
       <AnimatePresence>
         {showIntro ? (
           <motion.div

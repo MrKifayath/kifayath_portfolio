@@ -94,11 +94,7 @@ export async function POST(request: Request) {
         text: `New Contact Form Submission\n\nName: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
       });
     } else {
-      console.log("[AI Studio] Mock contact form submission received (RESEND_API_KEY not configured):", {
-        name,
-        email,
-        message,
-      });
+      console.warn("Contact delivery is disabled because RESEND_API_KEY is missing.");
     }
 
     return Response.json({ ok: true, deliveryEnabled: Boolean(resend) }, { status: 200 });

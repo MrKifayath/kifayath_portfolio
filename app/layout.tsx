@@ -1,5 +1,3 @@
-// Stripped @vercel/analytics per AI Studio platform requirements
-const Analytics = () => null;
 import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import { portfolioData } from "@/src/data/portfolio";
@@ -59,7 +57,6 @@ export default function RootLayout({
     <html lang="en" data-theme="dark">
       <body className={`${plusJakartaSans.variable} ${dmSans.variable} antialiased`}>
         {children}
-        {process.env.NODE_ENV === "production" && <Analytics />}
       </body>
     </html>
   );

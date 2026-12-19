@@ -2,6 +2,10 @@
 const nextConfig = {
   output: 'standalone',
   devIndicators: false,
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   images: {
     unoptimized: true,
   },

@@ -6,31 +6,12 @@ import { CareerExperienceSection, SelectedWorkSection } from "./career-section";
 import { ContactSection } from "./contact-section";
 import { LandingSection } from "./landing-section";
 import { PanelControls, PortfolioChrome } from "./portfolio-chrome";
+import { PortfolioIntro } from "./portfolio-intro";
+import { useMotionPreference } from "./use-motion-preference";
 
 const { panels, controls } = portfolioData;
 const last = panels.length - 1;
-const motionKey = "portfolio-motion";
-
-function useMotionPreference() {
-  const [motion, setMotion] = useState<boolean | null>(null);
-  useLayoutEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    function read() {
-      let preference = null;
-      try { preference = localStorage.getItem(motionKey); } catch { /* private browsing */ }
-      setMotion(preference ? preference === "full" : !media.matches);
-    }
-    read();
-    media.addEventListener("change", read);
-    return () => media.removeEventListener("change", read);
-  }, []);
-
-  function toggle() {
-    setMotion(!motion);
-    try { localStorage.setItem(motionKey, motion ? "quiet" : "full"); } catch { /* session only */ }
-  }
-  return { motion, toggle };
-}
+let introduced = false;
 
 function isInteractive(target: EventTarget | null) {
   return target instanceof Element && target.closest("input, textarea, select, [contenteditable=true], dialog");
@@ -40,6 +21,17 @@ export function PortfolioExperience() {
   const [index, setIndex] = useState(0);
   const [outgoing, setOutgoing] = useState(-1);
   const { motion, toggle } = useMotionPreference();
+  const [opening, setOpening] = useState(process.env.NODE_ENV === "production");
+  const [artReady, setArtReady] = useState(false);
+  const onArtReady = useCallback(() => setArtReady(true), []);
+  const enter = useCallback(() => {
+    introduced = true;
+    setOpening(false);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (introduced || motion === false || window.location.hash) enter();
+  }, [motion, enter]);
   const current = useRef(0);
   const root = useRef<HTMLElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -59,6 +51,7 @@ export function PortfolioExperience() {
   }, []);
 
   useEffect(() => {
+    if (opening) return;
     const container = root.current!;
     const stage = viewport.current!;
     function readHash() {
@@ -177,31 +170,34 @@ export function PortfolioExperience() {
       stage.removeEventListener("pointerup", end);
       stage.removeEventListener("pointercancel", end);
     };
-  }, [navigate]);
+  }, [navigate, opening]);
 
   const contents = [
-    <LandingSection key="home" motion={motion} toggle={toggle} onNavigate={navigate} />,
+    <LandingSection key="home" motion={!opening && motion} onArtReady={onArtReady} toggle={toggle} onNavigate={navigate} />,
     <CareerExperienceSection key="experience" />,
     <SelectedWorkSection key="work" />,
     <ContactSection key="contact" />,
   ];
 
   return (
-    <main className="portfolio-root" ref={root} data-motion={motion === null ? "auto" : motion ? "full" : "quiet"}>
-      <PortfolioChrome index={index} navigate={navigate} />
-      <div className="portfolio-viewport" id="portfolio-viewport" ref={viewport}
-        role="region" aria-label={controls.portfolioContent}>
-        <div className="portfolio-track">
-          {panels.map((panel, i) => (
-            <section key={panel.id} id={panel.id} className="portfolio-section" data-active={i === index}
-              data-side={Math.sign(i - index)} data-neighbor={Math.abs(i - index) === 1}
-              data-outgoing={i === outgoing} inert={i !== index} aria-labelledby={panel.id + "-title"}>
-              {contents[i]}
-            </section>
-          ))}
+    <main className="portfolio-root" ref={root} data-motion={opening || motion === null ? "auto" : motion ? "full" : "quiet"}>
+      {opening && <PortfolioIntro artReady={artReady} finish={enter} />}
+      <div className="portfolio-body" inert={opening && motion !== null}>
+        <PortfolioChrome index={index} navigate={navigate} />
+        <div className="portfolio-viewport" id="portfolio-viewport" ref={viewport}
+          role="region" aria-label={controls.portfolioContent}>
+          <div className="portfolio-track">
+            {panels.map((panel, i) => (
+              <section key={panel.id} id={panel.id} className="portfolio-section" data-active={i === index}
+                data-side={Math.sign(i - index)} data-neighbor={Math.abs(i - index) === 1}
+                data-outgoing={i === outgoing} inert={i !== index} aria-labelledby={panel.id + "-title"}>
+                {contents[i]}
+              </section>
+            ))}
+          </div>
         </div>
+        <PanelControls index={index} navigate={navigate} />
       </div>
-      <PanelControls index={index} navigate={navigate} />
     </main>
   );
 }

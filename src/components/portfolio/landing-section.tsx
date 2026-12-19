@@ -4,9 +4,9 @@ import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
 import { portfolioData } from "@/src/data/portfolio";
 import { Sculpture } from "./sculpture";
 
-type LandingProps = { motion: boolean | null; toggle: () => void; onNavigate: (index: number) => void };
+type LandingProps = { onArtReady: () => void; motion: boolean | null; toggle: () => void; onNavigate: (index: number) => void };
 
-export function LandingSection({ motion, toggle, onNavigate }: LandingProps) {
+export function LandingSection({ motion, toggle, onNavigate, onArtReady }: LandingProps) {
   const { identity, contact } = portfolioData;
   const [first, last] = identity.name.split(" ");
 
@@ -37,7 +37,7 @@ export function LandingSection({ motion, toggle, onNavigate }: LandingProps) {
             </a>
           </div>
         </div>
-        <Sculpture motion={motion} toggle={toggle} />
+        <Sculpture onReady={onArtReady} motion={motion} toggle={toggle} />
       </div>
     </div>
   );

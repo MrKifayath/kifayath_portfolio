@@ -197,7 +197,6 @@ export const portfolioData = {
       {
         label: "Certificates",
         items: [
-          "AWS Academy AI-ML Foundations",
           "Amazon Cloud Foundations",
           "Full Stack Web Development using Node.js (Codinza)",
           "Advanced Robotics Control (Arc Labs, Germany)",

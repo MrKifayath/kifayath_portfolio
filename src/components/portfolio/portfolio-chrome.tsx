@@ -9,6 +9,14 @@ const panels = ["Home", "Experience", "Projects", "Contact"];
 const { controls, contact } = portfolioData;
 type Props = { index: number; navigate: (index: number) => void };
 
+export function Monogram() {
+  return (
+    <svg width="39" height="34" viewBox="0 0 42 36" fill="currentColor" aria-hidden="true">
+      <path d="M4 2h9l-2 14L29 2h12L1 35zM15 24l7-6 14 16H24z"/>
+    </svg>
+  );
+}
+
 export function PortfolioChrome({ index, navigate }: Props) {
   const menu = useRef<HTMLDialogElement>(null);
   function go(i: number) {
@@ -25,9 +33,7 @@ export function PortfolioChrome({ index, navigate }: Props) {
     <header className="masthead">
       <div className="signature">
         <button aria-label={controls.returnToLanding} onClick={() => go(0)}>
-          <svg width="39" height="34" viewBox="0 0 42 36" fill="currentColor" aria-hidden="true">
-            <path d="M4 2h9l-2 14L29 2h12L1 35zM15 24l7-6 14 16H24z"/>
-          </svg>
+          <Monogram />
         </button>
         <button className="availability" onClick={() => go(3)}><i/>Available for work</button>
       </div>

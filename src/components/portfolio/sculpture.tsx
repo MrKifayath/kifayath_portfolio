@@ -4,7 +4,9 @@ import { Pause, Play, Rotate3D } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { makeKnot } from "@/src/lib/knot";
 
-export function Sculpture({ motion, toggle }: { motion: boolean | null; toggle: () => void }) {
+type SculptureProps = { motion: boolean | null; toggle: () => void; onReady: () => void };
+
+export function Sculpture({ motion, toggle, onReady }: SculptureProps) {
   const surface = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const playing = useRef(motion);
@@ -18,13 +20,17 @@ export function Sculpture({ motion, toggle }: { motion: boolean | null; toggle: 
   useEffect(() => {
     const canvas = surface.current!;
     const knot = makeKnot(canvas);
-    if (!knot) return;
+    if (!knot) {
+      onReady(); // The SVG fallback is already rendered.
+      return;
+    }
     const renderer = knot;
     let inView = true;
     let introElapsed = 0;
     let frame = 0, last = 0, time = 0;
     let x = 0, y = 0, tx = 0, ty = 0, hoverX = 0, hoverY = 0;
     let dirty = true;
+    let firstFrame = true;
     function schedule() {
       if (!frame && inView && !document.hidden) frame = requestAnimationFrame(render);
     }
@@ -62,11 +68,15 @@ export function Sculpture({ motion, toggle }: { motion: boolean | null; toggle: 
       // Settle the object in depth before the slower continuous rotation.
       const intro = animate ? Math.pow(1 - Math.min(introElapsed / 1.85, 1), 3) : 0;
       renderer.draw(time, x, y, intro);
+      if (firstFrame) {
+        firstFrame = false;
+        setReady(true);
+        onReady();
+      }
       dirty = false;
       if (animate) schedule();
     }
     schedule();
-    setReady(true);
 
     function press(e: PointerEvent) {
       if (!e.isPrimary || e.pointerType === "touch") return;
@@ -103,7 +113,7 @@ export function Sculpture({ motion, toggle }: { motion: boolean | null; toggle: 
       canvas.removeEventListener("pointerleave", leave);
       knot.dispose();
     };
-  }, []);
+  }, [onReady]);
 
   return (
     <div className="sculpture">

@@ -1019,8 +1019,8 @@ body:has(.video-portfolio-page) {
   .video-editing__work-stack { height: 120px; }
   .video-editing__work-stack-card { width: 48%; }
 }
-@media (prefers-reduced-motion: reduce) {
-  html:has(.video-portfolio-page) { scroll-behavior: auto; }
+html:has(.video-portfolio-page[data-motion="quiet"]) {
+  scroll-behavior: auto;
   .video-editing__intro { display: none; }
   .video-motion { transform: none !important; }
   .video-editing__reveal-item { transform: none !important; filter: none !important; }
